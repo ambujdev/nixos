@@ -264,6 +264,7 @@
   };
 
   users.users.family = {
+    isNormalUser = true;
     description = "Family";
     extraGroups = [ "networkmanager" ];
     packages = with pkgs; [
