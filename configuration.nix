@@ -191,6 +191,7 @@
     # social
     thunderbird
     fractal
+    newsflash
     aerc
     newsboat
     toot
@@ -222,7 +223,6 @@
     wineWowPackages.stable
     mangohud
     protonup-qt
-    heroic
     #productivity
     foliate
     logseq
@@ -262,7 +262,6 @@
   };
 
   users.users.family = {
-    isNormalUser = true;
     description = "Family";
     extraGroups = [ "networkmanager" ];
     packages = with pkgs; [
@@ -278,6 +277,10 @@
   programs.steam.enable = true;
   programs.steam.gamescopeSession.enable = true;
   programs.gamemode.enable = true;
+  environment.extraSetupMonitor = ''
+    rm -f $out/share/applications/steam.desktop
+  '';
+  hardware.graphics.enable32Bit = true;
 
 
   # Configure Shell
