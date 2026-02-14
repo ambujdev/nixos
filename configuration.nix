@@ -277,11 +277,6 @@
   programs.steam.enable = true;
   programs.steam.gamescopeSession.enable = true;
   programs.gamemode.enable = true;
-  environment.extraSetupMonitor = ''
-    rm -f $out/share/applications/steam.desktop
-  '';
-  hardware.graphics.enable32Bit = true;
-
 
   # Configure Shell
   programs.fish.enable = true;
