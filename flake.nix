@@ -5,6 +5,12 @@
     # System Packages
     nixpkgs.url = "github:nixos/nixpkgs/nixos-25.11";
 
+    # App and other flakes
+    zen-browser = {
+      url = "github:youwen5/zen-browser-flake";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Home Manager (Follows nixpkgs to save space/memory)
     home-manager = {
       url = "github:nix-community/home-manager/release-25.11";

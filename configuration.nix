@@ -2,7 +2,7 @@
 # your system.  Help is available in the configuration.nix(5) man page
 # and in the NixOS manual (accessible by running ‘nixos-help’).
 
-{ config, pkgs, lib, ... }:
+{ config, pkgs, lib, inputs, ... }:
 
   {
    imports =
@@ -200,6 +200,7 @@
     iamb
     # basics
     firefox
+    inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
     ptyxis
     qutebrowser
     keepassxc
@@ -251,6 +252,7 @@
     kitty
     neovim
     tmux
+    zed-editor
     #study
     foliate
     # productivity
@@ -258,6 +260,9 @@
     # media
     amberol
     celluloid
+    # professional
+    # firefox
+    inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
     #theme
     morewaita-icon-theme
         ];
@@ -273,7 +278,7 @@
   };
 
   # Install firefox.
-  programs.firefox.enable = true;
+  # programs.firefox.enable = true;
   # programs.kdeconnect.enable = true;
 
   # Gaming Setup
@@ -294,109 +299,19 @@
   helvum
   ];
 
+  # flatpak
+  # services.flatpak.enable = true;
+
   # Shared folder
   systemd.tmpfiles.rules = [
   "d /srv/shared 2775 root ambuj - -"
   ];
 
-
-   # PAM Blocklist for main user
-   /** security.pam.services.login = {
-    text = ''
-      account required pam_time.so
-    '';
-  };
-
-  security.pam.services.sshd = {
-    text = ''
-      account required pam_time.so
-    '';
-    sshd  ; * ; focus ; Th0000-2400
-  };  
-   environment.etc."pam.d/login".text = ''
-   account    required     pam_time.so
-  '';
-environment.etc."pam.d/sshd".text = ''
-   account    required     pam_time.so
-  ''; 
-security.pam.services.common-account = {
-    text = ''
-      account required pam_time.so
-    '';
-  };
-
-  environment.etc."security/time.conf".text = ''
-    # User ambuj allowed only on Sunday → blocked Mon–Sat
-    login ; * ; ambuj ; Su0000-2400
-    sshd  ; * ; ambuj ; Su0000-2400
-    login ; * ; focus ; Th0000-2400
-    sshd  ; * ; focus ; Th0000-2400
-  ''; 
-
-
-  security.pam.services = {
-    login.rules = [
-      { control = "required"; module = "pam_time.so"; }
-    ];
-    sshd.rules = [
-      { control = "required"; module = "pam_time.so"; }
-    ];
-  }; 
-
-   security.pam.services.sshd.text = lib.mkAfter ''
-    account required pam_time.so
-  '';
-
-  security.pam.services.login.text = lib.mkAfter ''
-    account required pam_time.so
-  ''; 
-
-  
-  security.pam.services.login.extraRules.account = ''
-    required pam_time.so
-  '';
-
-  security.pam.services.sshd.extraRules.account = ''
-    required pam_time.so
-  ''; 
-
-  security.pam.services.login.text = ''
-  # Account management.
-account required /nix/store/rdfi5iybhbi0ngxdw9ckd687rk542jhc-linux-pam-1.6.1/lib/security/pam_unix.so # unix (order 10900)
-
-# Authentication management.
-auth optional /nix/store/rdfi5iybhbi0ngxdw9ckd687rk542jhc-linux-pam-1.6.1/lib/security/pam_unix.so likeauth nullok # unix-early (order 11600)
-auth optional /nix/store/50sj4l0yj9ip94khqba7diyn9gb48p6c-gnome-keyring-48.0/lib/security/pam_gnome_keyring.so # gnome_keyring (order 12200)
-auth sufficient /nix/store/rdfi5iybhbi0ngxdw9ckd687rk542jhc-linux-pam-1.6.1/lib/security/pam_unix.so likeauth nullok try_first_pass # unix (order 12900)
-auth required /nix/store/rdfi5iybhbi0ngxdw9ckd687rk542jhc-linux-pam-1.6.1/lib/security/pam_deny.so # deny (order 13700)
-
-# Password management.
-password sufficient /nix/store/rdfi5iybhbi0ngxdw9ckd687rk542jhc-linux-pam-1.6.1/lib/security/pam_unix.so nullok yescrypt # unix (order 10200)
-password optional /nix/store/50sj4l0yj9ip94khqba7diyn9gb48p6c-gnome-keyring-48.0/lib/security/pam_gnome_keyring.so use_authtok # gnome_keyring (order 11200)
-
-# Session management.
-session required /nix/store/rdfi5iybhbi0ngxdw9ckd687rk542jhc-linux-pam-1.6.1/lib/security/pam_env.so conffile=/etc/pam/environment readenv=0 # env (order 10100)
-session required /nix/store/rdfi5iybhbi0ngxdw9ckd687rk542jhc-linux-pam-1.6.1/lib/security/pam_unix.so # unix (order 10200)
-session required /nix/store/rdfi5iybhbi0ngxdw9ckd687rk542jhc-linux-pam-1.6.1/lib/security/pam_loginuid.so # loginuid (order 10300)
-session required /nix/store/rdfi5iybhbi0ngxdw9ckd687rk542jhc-linux-pam-1.6.1/lib/security/pam_lastlog.so silent # lastlog (order 10700)
-session optional /nix/store/ymmaa926pv3f3wlgpw9y1aygdvqi1m7j-systemd-257.6/lib/security/pam_systemd.so # systemd (order 12000)
-session required /nix/store/rdfi5iybhbi0ngxdw9ckd687rk542jhc-linux-pam-1.6.1/lib/security/pam_limits.so conf=/nix/store/acvq603ybkpcmcc2cfaby87ca7pbhwx7-limits.conf # limits (order 12200)
-session optional /nix/store/50sj4l0yj9ip94khqba7diyn9gb48p6c-gnome-keyring-48.0/lib/security/pam_gnome_keyring.so auto_start # gnome_keyring (order 12600)
-# PAM
-account  required /nix/store/rdfi5iybhbi0ngxdw9ckd687rk542jhc-linux-pam-1.6.1/lib/security/pam_time.so
-  '';
-
- environment.etc."security/time.conf".text = ''
-sshd;*;ambuj;Su0000-2400
-login;*;ambuj;Su0000-2400
-''; **/
-
-  
   # For not able to use su
   security.pam.services.su.requireWheel = true; 
 
   # For unable to use internet
-  /** networking.nftables = {
+  networking.nftables = {
   enable = true;
   ruleset = ''
     table inet filter {
@@ -407,7 +322,7 @@ login;*;ambuj;Su0000-2400
       }
     }
   '';
-  }; **/
+  };
   
   # customization
   services.hardware.openrgb.enable = true;
