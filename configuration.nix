@@ -202,7 +202,6 @@
     firefox
     inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
     ptyxis
-    qutebrowser
     keepassxc
     tor-browser
     # professional
@@ -311,7 +310,7 @@
   security.pam.services.su.requireWheel = true; 
 
   # For unable to use internet
-  networking.nftables = {
+  /** networking.nftables = {
   enable = true;
   ruleset = ''
     table inet filter {
@@ -322,7 +321,7 @@
       }
     }
   '';
-  };
+  }; **/
   
   # customization
   services.hardware.openrgb.enable = true;
