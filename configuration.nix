@@ -233,6 +233,9 @@
     # media
     mpv
     celluloid
+    # networking
+    aria2
+    wget
     # misc
     htop
     dconf
@@ -262,6 +265,9 @@
     # professional
     # firefox
     inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
+    # networking
+    aria2
+    wget
     #theme
     morewaita-icon-theme
         ];
@@ -334,6 +340,12 @@
   networking.firewall = {
   	enable = true;
 	allowedTCPPorts = [ 5232 ];
+  };
+
+  # Kde connect
+  programs.kdeconnect = {
+  enable = true;
+  package = pkgs.gnomeExtensions.gsconnect;
   };
 
   # setting local servers
