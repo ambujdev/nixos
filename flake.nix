@@ -35,7 +35,8 @@
           home-manager.useGlobalPkgs = true;
           home-manager.useUserPackages = true;
           home-manager.users.ambuj = import ./home.nix;
-          
+          home-manager.users.focus = import ./focus.nix;
+
           # Optional: Pass flake inputs to home.nix
           home-manager.extraSpecialArgs = { inherit inputs; };
         }

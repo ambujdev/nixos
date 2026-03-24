@@ -220,8 +220,7 @@
     nvtopPackages.nvidia
     #games
     lutris
-    bottles
-    cartridges
+    umu-launcher
     wineWowPackages.stable
     mangohud
     protonup-qt
@@ -260,11 +259,7 @@
     # productivity
     logseq
     # media
-    amberol
     celluloid
-    # professional
-    # firefox
-    inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
     # networking
     aria2
     wget
@@ -312,8 +307,28 @@
   "d /srv/shared 2775 root ambuj - -"
   ];
 
-  # For not able to use su
+  /** # For not able to use su
   security.pam.services.su.requireWheel = true; 
+
+  environment.etc."security/time.conf".text = ''
+  # services ; ttys ; users ; times
+  login ; * ; ambuj ; Su0000-2400
+  * ; * ; ambuj ; Su0000-2400
+  '';
+
+  # 2. Add the pam_time module to the ACCOUNT stack without breaking others
+security.pam.services.login.rules.account.pam_time = {
+  control = "required";
+  modulePath = "pam_time.so";
+  order = 10; # Ensures it runs alongside other account checks
+};
+
+# 3. Do the same for your display manager (e.g., GDM, SDDM, or LightDM)
+security.pam.services.common-account.rules.account.pam_time = {
+  control = "required";
+  modulePath = "pam_time.so";
+  order = 10;
+}; **/
 
   # For unable to use internet
   /** networking.nftables = {

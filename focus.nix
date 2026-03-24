@@ -1,0 +1,64 @@
+{ config, pkgs, system, inputs, ... }:
+
+{
+  home.username = "focus";
+  home.homeDirectory = "/home/focus";
+  home.stateVersion = "23.11"; 
+
+  # User-specific packages
+  home.packages = with pkgs; [
+    # firefox (Already enabled via programs.firefox)
+    # vscode
+    # discord
+    # neovim
+  ];
+
+  programs.firefox = {
+    enable = true;
+    policies = {
+      # 1. Prevent users from disabling/uninstalling specific extensions
+      ExtensionSettings = {
+        "*" = {
+          installation_mode = "blocked"; 
+        };
+        
+        "uBlock0@raymondhill.net" = {
+          installation_mode = "force_installed";
+          install_url = "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi";
+        };
+
+        "leechblockng@proginosko.com" = {
+          install_url = "https://addons.mozilla.org/firefox/downloads/latest/leechblock-ng/latest.xpi";
+          installation_mode = "force_installed";
+        };
+
+        "tridactyl.vim@cmcaine.co.uk" = {
+          install_url = "https://addons.mozilla.org/firefox/downloads/latest/tridactyl-vim/latest.xpi";
+          installation_mode = "force_installed";
+        };
+
+        "{3c41e330-94d7-4632-9a00-349f2b87e2b1}" = {
+          install_url = "https://addons.mozilla.org/firefox/downloads/latest/youtube-shorts-redirect/latest.xpi";
+          installation_mode = "force_installed";
+        };
+
+        "besttimetracker@sheep.zh" = {
+          install_url = "https://addons.mozilla.org/firefox/downloads/latest/besttimetracker/latest.xpi";
+          installation_mode = "force_installed";
+        };
+      };
+
+      # Lockdown preferences
+      Preferences = {
+        "browser.privatebrowsing.autostart" = { Value = false; Status = "locked"; };
+        "extensions.enabledScopes" = { Value = 1; Status = "locked"; }; 
+        "extensions.postDownloadThirdPartyPrompt" = { Value = false; Status = "locked"; };
+      };
+
+      BlockAboutAddons = true;
+      DisablePrivateBrowsing = true; 
+    }; # End of policies
+  }; # End of firefox
+
+  programs.home-manager.enable = true;
+}
