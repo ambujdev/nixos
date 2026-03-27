@@ -282,9 +282,9 @@
   # programs.kdeconnect.enable = true;
 
   # Gaming Setup
-  programs.steam.enable = true;
-  programs.steam.gamescopeSession.enable = true;
-  programs.gamemode.enable = true;
+  /** programs.steam.enable = true;
+  programs.steam.gamescopeSession.enable = true; 
+  programs.gamemode.enable = true; **/
 
   # Configure Shell
   programs.fish.enable = true;
@@ -307,10 +307,20 @@
   "d /srv/shared 2775 root ambuj - -"
   ];
 
-  /** # For not able to use su
+  # For not able to use su
   security.pam.services.su.requireWheel = true; 
+  /** # Wrapping nix-commands
+  environment.interactiveShellInit = ''
+    if [ "$USER" = "focus" ]; then
+      alias nix-env='echo "Error: nix-env is disabled by the administrator."'
+      alias nix-shell='echo "Error: nix-shell is disabled by the administrator."'
+      alias nix='echo "Error: The nix command is disabled by the administrator."'
+    fi
+  ''; **/
+  # Only allow users in the 'wheel' group (sudoers) to use Nix
+  nix.settings.allowed-users = [ "root" "@wheel" ];
 
-  environment.etc."security/time.conf".text = ''
+  /** environment.etc."security/time.conf".text = ''
   # services ; ttys ; users ; times
   login ; * ; ambuj ; Su0000-2400
   * ; * ; ambuj ; Su0000-2400

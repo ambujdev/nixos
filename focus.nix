@@ -10,7 +10,22 @@
     # firefox (Already enabled via programs.firefox)
     # vscode
     # discord
-    # neovim
+    # programming
+    neovim
+    # social
+    aerc
+    # media
+    celluloid
+    # office
+    libreoffice-fresh
+    sc-im
+    # pkm
+    logseq
+    # theme
+    morewaita-icon-theme
+    # misc
+    wget
+    yt-dlp
   ];
 
   programs.firefox = {

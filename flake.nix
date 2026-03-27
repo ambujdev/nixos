@@ -34,6 +34,7 @@
         {
           home-manager.useGlobalPkgs = true;
           home-manager.useUserPackages = true;
+  	  home-manager.backupFileExtension = "hm-backup"; # Handles file conflicts automatically
           home-manager.users.ambuj = import ./home.nix;
           home-manager.users.focus = import ./focus.nix;
 
