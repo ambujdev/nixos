@@ -14,13 +14,15 @@
     neovim
     # social
     aerc
+    thunderbird
     # media
     celluloid
     # office
     libreoffice-fresh
     sc-im
-    # pkm
+    # productivity
     logseq
+    blanket
     # theme
     morewaita-icon-theme
     # misc
@@ -28,7 +30,7 @@
     yt-dlp
   ];
 
-  programs.firefox = {
+  /** programs.firefox = {
     enable = true;
     policies = {
       # 1. Prevent users from disabling/uninstalling specific extensions
@@ -71,9 +73,12 @@
       };
 
       BlockAboutAddons = true;
-      DisablePrivateBrowsing = true; 
+      DisablePrivateBrowsing = true;
+      BlockAboutProfiles = true;
+      OverrideFirstRunPage = "";
+      OverridePostUpdatePage = "";
     }; # End of policies
-  }; # End of firefox
+  }; # End of firefox **/
 
   programs.home-manager.enable = true;
 }

@@ -254,6 +254,7 @@
     neovim
     tmux
     zed-editor
+    inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
     #study
     foliate
     # productivity
@@ -318,7 +319,7 @@
     fi
   ''; **/
   # Only allow users in the 'wheel' group (sudoers) to use Nix
-  nix.settings.allowed-users = [ "root" "@wheel" ];
+  # nix.settings.allowed-users = [ "root" "@wheel" ];
 
   /** environment.etc."security/time.conf".text = ''
   # services ; ttys ; users ; times
@@ -508,6 +509,9 @@ services.dovecot2 = {
     spiceUSBRedirection.enable = true;
   };
   services.spice-vdagentd.enable = true;
+
+  # waydroid
+  virtualisation.waydroid.enable = true;
 
 
   # Some programs need SUID wrappers, can be configured further or are
