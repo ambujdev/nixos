@@ -246,7 +246,7 @@
 
   users.users.focus = {
     isNormalUser = true;
-    description = "Focused";
+    description = "Work";
     extraGroups = [ "ambuj" ];
     packages = with pkgs; [
     # dev
