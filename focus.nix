@@ -33,6 +33,8 @@
   /** programs.firefox = {
     enable = true;
     policies = {
+      URLAllowlist = [ "https://nixos.org/*" "https://github.com/*" ];
+      URLBlocklist = [ "*" ]; # Blocks everything else
       # 1. Prevent users from disabling/uninstalling specific extensions
       ExtensionSettings = {
         "*" = {

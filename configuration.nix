@@ -8,6 +8,7 @@
    imports =
     [ # Include the results of the hardware scan.
       ./hardware-configuration.nix
+      #./network.nix
       #./home.nix
     ];
 
@@ -248,6 +249,7 @@
     isNormalUser = true;
     description = "Work";
     extraGroups = [ "ambuj" ];
+    uid = 1050;
     packages = with pkgs; [
     # dev
     kitty
@@ -354,6 +356,16 @@ security.pam.services.common-account.rules.account.pam_time = {
     }
   '';
   }; **/
+
+  /** ## dns for focus user
+  services.nextdns.enable = true;
+  services.nextdns.arguments = [ "-config" "48bb27" "-listen" "127.0.0.1:5354" ];
+
+  networking.firewall.extraCommands = ''
+  # Replace '1000' with the actual UID of the user
+  iptables -t nat -A OUTPUT -p udp --dport 53 -m owner --uid-owner 1002 -j DNAT --to-destination 127.0.0.1:5354
+  iptables -t nat -A OUTPUT -p tcp --dport 53 -m owner --uid-owner 1002 -j DNAT --to-destination 127.0.0.1:5354
+''; **/
   
   # customization
   services.hardware.openrgb.enable = true;
@@ -511,7 +523,7 @@ services.dovecot2 = {
   services.spice-vdagentd.enable = true;
 
   # waydroid
-  virtualisation.waydroid.enable = true;
+  # virtualisation.waydroid.enable = true;
 
 
   # Some programs need SUID wrappers, can be configured further or are
