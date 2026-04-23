@@ -8,7 +8,7 @@
    imports =
     [ # Include the results of the hardware scan.
       ./hardware-configuration.nix
-      #./network.nix
+      ./network.nix
       #./home.nix
     ];
 

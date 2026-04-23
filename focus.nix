@@ -30,6 +30,13 @@
     yt-dlp
   ];
 
+  services.syncthing = {
+    enable = true;
+    # Keeps device and folder configuration entirely in the Web UI
+    overrideDevices = false;
+    overrideFolders = false;
+  };
+
   /** programs.firefox = {
     enable = true;
     policies = {

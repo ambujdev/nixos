@@ -1,10 +1,8 @@
 { config, pkgs, ... }:
 
 let
-  # Change this to match your existing username
   restrictedUser = "focus"; 
-  # Change this to match the UID you set for them above
-  restrictedUid = 1050;                  
+  restrictedUid = 1050; # This MUST match the uid defined in users.users."your_existing_user"
   proxyPort = 3128;
 in
 {
@@ -16,10 +14,34 @@ in
       # Your wildcard allow-list
       acl allowed_domains dstdomain .nixos.org
       acl allowed_domains dstdomain .github.com
-      
+      acl allowed_domains dstdomain .githubassets.com
+      acl allowed_domains dstdomain .githubusercontent.com
+      acl allowed_domains dstdomain .google.com
+      acl allowed_domains dstdomain .gstatic.com
+      acl allowed_domains dstdomain .whatsapp.com
+      acl allowed_domains dstdomain .whatsapp.net
+      acl allowed_domains dstdomain .cloudfront.net
+      acl allowed_domains dstdomain .googleapis.com
+      acl allowed_domains dstdomain .cloudfare.com
+      acl allowed_domains dstdomain .amazonaws.com
+      acl allowed_domains dstdomain .aakash.ac.in
+      acl allowed_domains dstdomain .examgoal.com
+      acl allowed_domains dstdomain .examgoal.net
+      acl allowed_domains dstdomain .jsdelivr.net
+      acl allowed_domains dstdomain .iconify.design
+      acl allowed_domains dstdomain .pw.live
+      acl allowed_domains dstdomain .penpencil.co
+      acl allowed_domains dstdomain .gmail.com
+      acl allowed_domains dstdomain .harvard.edu
+
       http_access allow allowed_domains
       http_access deny all
     '';
+  };
+
+  systemd.services.squid = {
+    wants = [ "network-online.target" ];
+    after = [ "network-online.target" ];
   };
 
   # 2. Iptables Killswitch (The Perfect Blocker)
@@ -44,17 +66,16 @@ in
       set -gx HTTPS_PROXY "http://127.0.0.1:${toString proxyPort}"
     end
   '';
-
   # 4. GNOME Desktop Integration (GUI Apps)
-  # This creates a background service that automatically forces GNOME's 
-  # system-wide proxy settings ON when this specific user logs in.
   systemd.user.services.force-gnome-proxy = {
     description = "Force GNOME proxy settings for restricted user";
     wantedBy = [ "graphical-session.target" ];
     partOf = [ "graphical-session.target" ];
     
-    # Only run this service if the logged-in user is our restricted user
-    conditionUser = restrictedUser;
+    # CORRECTED: Systemd conditions must go inside unitConfig
+    unitConfig = {
+      ConditionUser = restrictedUser;
+    };
     
     script = ''
       # Apply manual proxy mode in GNOME settings
