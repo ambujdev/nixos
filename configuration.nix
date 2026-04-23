@@ -321,7 +321,7 @@
     fi
   ''; **/
   # Only allow users in the 'wheel' group (sudoers) to use Nix
-  # nix.settings.allowed-users = [ "root" "@wheel" ];
+  nix.settings.allowed-users = [ "root" "@wheel" ];
 
   /** environment.etc."security/time.conf".text = ''
   # services ; ttys ; users ; times

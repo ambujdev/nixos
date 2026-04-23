@@ -33,6 +33,9 @@ in
       acl allowed_domains dstdomain .penpencil.co
       acl allowed_domains dstdomain .gmail.com
       acl allowed_domains dstdomain .harvard.edu
+      acl allowed_domains dstdomain .gnb.my.site.com
+      acl allowed_domains dstdomain .salesforce.com
+
 
       http_access allow allowed_domains
       http_access deny all
