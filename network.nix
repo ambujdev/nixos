@@ -35,7 +35,8 @@ in
       acl allowed_domains dstdomain .harvard.edu
       acl allowed_domains dstdomain .gnb.my.site.com
       acl allowed_domains dstdomain .salesforce.com
-
+      acl allowed_domains dstdomain .ac.in
+      acl allowed_domains dstdomain .nic.in
 
       http_access allow allowed_domains
       http_access deny all
