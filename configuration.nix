@@ -118,7 +118,7 @@
       "udev.log_priority=3" # log level
       "boot.shell_on_fail" # boots shell for safety
       "rd.systemd.show_status=auto" # Less logs for ramdisk
-    ]; **/
+    ]; 
     # Hide the OS choice for bootloaders.
     # It's still possible to open the bootloader list by pressing any key
     # It will just not appear on screen unless a key is pressed
