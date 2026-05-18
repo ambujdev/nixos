@@ -107,14 +107,17 @@
     };
 
     # Enable "Silent boot"
-    consoleLogLevel = 3;
-    initrd.verbose = false;
-    /** kernelParams = [
-      "quiet"
-      "splash"
-      "boot.shell_on_fail"
-      "udev.log_priority=3"
-      "rd.systemd.show_status=auto"
+    # consoleLogLevel = 3;
+    # initrd.verbose = false;
+    kernelParams = [
+      "quiet" # less logs 
+      "splash" # splash screen
+      "systemd.show_status=true" # Systemd print all logs
+      "loglevel=3"               # Restricts kernel logs to errors
+      "rd.udev.log_level=3" # log level
+      "udev.log_priority=3" # log level
+      "boot.shell_on_fail" # boots shell for safety
+      "rd.systemd.show_status=auto" # Less logs for ramdisk
     ]; **/
     # Hide the OS choice for bootloaders.
     # It's still possible to open the bootloader list by pressing any key

@@ -11,15 +11,21 @@ in
     enable = true;
     proxyPort = proxyPort;
     extraConfig = ''
+      # At first blocklist 
+      acl blocked_domains dstdomain drive.google.com
+      acl blocked_domains dstdomain news.google.com
+      acl blocked_domains dstdomain play.google.com
+      acl blocked_domains dstdomain artsandculture.google.com
+
       # Your wildcard allow-list
-      acl allowed_domains dstdomain .nixos.org
-      acl allowed_domains dstdomain .github.com
-      acl allowed_domains dstdomain .githubassets.com
-      acl allowed_domains dstdomain .githubusercontent.com
+      # acl allowed_domains dstdomain .nixos.org
+      # acl allowed_domains dstdomain .github.com
+      # acl allowed_domains dstdomain .githubassets.com
+      # acl allowed_domains dstdomain .githubusercontent.com
       acl allowed_domains dstdomain .google.com
       acl allowed_domains dstdomain .gstatic.com
-      acl allowed_domains dstdomain .whatsapp.com
-      acl allowed_domains dstdomain .whatsapp.net
+      # acl allowed_domains dstdomain .whatsapp.com
+      # acl allowed_domains dstdomain .whatsapp.net
       acl allowed_domains dstdomain .cloudfront.net
       acl allowed_domains dstdomain .googleapis.com
       acl allowed_domains dstdomain .cloudfare.com
@@ -37,7 +43,9 @@ in
       acl allowed_domains dstdomain .salesforce.com
       acl allowed_domains dstdomain .ac.in
       acl allowed_domains dstdomain .nic.in
+      acl allowed_domains dstdomain .gov.in
 
+      http_access deny blocked_domains
       http_access allow allowed_domains
       http_access deny all
     '';
