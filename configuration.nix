@@ -107,18 +107,23 @@
     };
 
     # Enable "Silent boot"
-    # consoleLogLevel = 3;
-    # initrd.verbose = false;
+    consoleLogLevel = 3;
+    initrd.verbose = false;
+    initrd.systemd.enable = true;
     kernelParams = [
       "quiet" # less logs 
       "splash" # splash screen
-      "systemd.show_status=true" # Systemd print all logs
+      # "systemd.show_status=true" # Systemd print all logs
       "loglevel=3"               # Restricts kernel logs to errors
       "rd.udev.log_level=3" # log level
       "udev.log_priority=3" # log level
       "boot.shell_on_fail" # boots shell for safety
       "rd.systemd.show_status=auto" # Less logs for ramdisk
+      "resume_offset=2332672"
     ]; 
+
+    resumeDevice = "/dev/disk/by-uuid/aee68c1b-2dd1-494c-8c9e-ee33f219355d";
+ 
     # Hide the OS choice for bootloaders.
     # It's still possible to open the bootloader list by pressing any key
     # It will just not appear on screen unless a key is pressed
@@ -170,9 +175,7 @@
     }
   ];
 
-  boot.kernelParams = ["resume_offset=2332672"];
-  boot.resumeDevice = "/dev/disk/by-uuid/aee68c1b-2dd1-494c-8c9e-ee33f219355d";
-  powerManagement.enable = true;
+   powerManagement.enable = true;
 
   # flakes and experimental features
   nix.settings.experimental-features = [ "nix-command" "flakes" ] ;

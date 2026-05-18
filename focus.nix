@@ -12,6 +12,7 @@
     # discord
     # programming
     neovim
+    python3
     # social
     aerc
     thunderbird
@@ -20,15 +21,72 @@
     # office
     libreoffice-fresh
     sc-im
-    # productivity
-    logseq
+    # Productivity
     blanket
     # theme
     morewaita-icon-theme
     # misc
     wget
-    yt-dlp
   ];
+
+  programs.vscode = {
+    enable = true;
+    package = pkgs.vscodium;
+
+    # Lock down the GUI
+    mutableExtensionsDir = false;
+    enableUpdateCheck = false;
+    enableExtensionUpdateCheck = false;
+
+    profiles.default = {
+      extensions = with pkgs.vscode-extensions; [
+        # Python
+        ms-python.python
+        charliermarsh.ruff
+        
+        # Markdown
+        yzhang.markdown-all-in-one
+        davidanson.vscode-markdownlint
+
+	# Vim
+	vscodevim.vim
+      ];
+
+      userSettings = {
+        # Global cleanups
+        "editor.formatOnSave" = true;
+        "files.trimTrailingWhitespace" = true;
+        "telemetry.telemetryLevel" = "off";
+
+	# Vim
+	"vim.useSystemClipboard" = true;
+        "vim.hlsearch" = true;
+        "extensions.experimental.affinity" = {
+          "vscodevim.vim" = 1;
+        };
+
+        # Python: Jedi for autocomplete (FOSS)
+        "python.languageServer" = "Jedi";
+
+        # Python: Ruff for formatting and linting
+        "[python]" = {
+          "editor.defaultFormatter" = "charliermarsh.ruff";
+          "editor.codeActionsOnSave" = {
+            "source.fixAll" = "explicit";
+            "source.organizeImports" = "explicit";
+          };
+        };
+
+        # Markdown: Markdownlint for formatting
+        "[markdown]" = {
+          "editor.defaultFormatter" = "davidanson.vscode-markdownlint";
+          "editor.wordWrap" = "on";
+          "editor.quickSuggestions" = false;
+        };
+      };
+    };
+  }; 
+
 
   services.syncthing = {
     enable = true;

@@ -13,37 +13,63 @@
     neovim **/
   ];
 
-  programs.vscode = {
+ programs.vscode = {
     enable = true;
     package = pkgs.vscodium;
 
-    # Declaratively install FOSS extensions from Nixpkgs
-    extensions = with pkgs.vscode-extensions; [
-      ms-python.python
-      charliermarsh.ruff # FOSS Python linter and formatter
-      tootone.org-mode
-    ];
+    # Lock down the GUI
+    mutableExtensionsDir = false;
+    enableUpdateCheck = false;
+    enableExtensionUpdateCheck = false;
 
-    # Configure everything purely through Nix; no GUI needed
-    userSettings = {
-      # Python: Force the FOSS Jedi server over proprietary Pylance
-      "python.languageServer" = "Jedi";
-      
-      # Python: Delegate formatting to Ruff
-      "python.formatting.provider" = "none";
-      "[python]" = {
-        "editor.defaultFormatter" = "charliermarsh.ruff";
+    profiles.default = {
+      extensions = with pkgs.vscode-extensions; [
+        # Python
+        ms-python.python
+        charliermarsh.ruff
+        
+        # Markdown
+        yzhang.markdown-all-in-one
+        davidanson.vscode-markdownlint
+
+	# Vim
+	vscodevim.vim
+      ];
+
+      userSettings = {
+        # Global cleanups
         "editor.formatOnSave" = true;
-      };
+        "files.trimTrailingWhitespace" = true;
+        "telemetry.telemetryLevel" = "off";
 
-      # Org-mode: Basic workflow setup
-      "org.todoKeywords" = [ "TODO" "WAITING" "DONE" ];
-      
-      # General IDE cleanliness
-      "editor.wordWrap" = "on";
-      "telemetry.telemetryLevel" = "off"; # Double-tapping privacy
+	# Vim
+	"vim.useSystemClipboard" = true;
+        "vim.hlsearch" = true;
+        "extensions.experimental.affinity" = {
+          "vscodevim.vim" = 1;
+        };
+
+        # Python: Jedi for autocomplete (FOSS)
+        "python.languageServer" = "Jedi";
+
+        # Python: Ruff for formatting and linting
+        "[python]" = {
+          "editor.defaultFormatter" = "charliermarsh.ruff";
+          "editor.codeActionsOnSave" = {
+            "source.fixAll" = "explicit";
+            "source.organizeImports" = "explicit";
+          };
+        };
+
+        # Markdown: Markdownlint for formatting
+        "[markdown]" = {
+          "editor.defaultFormatter" = "davidanson.vscode-markdownlint";
+          "editor.wordWrap" = "on";
+          "editor.quickSuggestions" = false;
+        };
+      };
     };
-  };
+  }; 
 
   # Purely declarative dotfiles (e.g., shell aliases)
   /** programs.zsh = {

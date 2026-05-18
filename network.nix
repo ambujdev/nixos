@@ -33,6 +33,7 @@ in
       acl allowed_domains dstdomain .aakash.ac.in
       acl allowed_domains dstdomain .examgoal.com
       acl allowed_domains dstdomain .examgoal.net
+      acl allowed_domains dstdomain .examside.com
       acl allowed_domains dstdomain .jsdelivr.net
       acl allowed_domains dstdomain .iconify.design
       acl allowed_domains dstdomain .pw.live
@@ -45,15 +46,20 @@ in
       acl allowed_domains dstdomain .nic.in
       acl allowed_domains dstdomain .gov.in
 
+
       http_access deny blocked_domains
       http_access allow allowed_domains
       http_access deny all
+
+      shutdown_lifetime 5 seconds
     '';
   };
 
   systemd.services.squid = {
     wants = [ "network-online.target" ];
     after = [ "network-online.target" ];
+
+    serviceConfig.TimeoutStopSec = "5s";
   };
 
   # 2. Iptables Killswitch (The Perfect Blocker)
