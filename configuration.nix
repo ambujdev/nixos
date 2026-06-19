@@ -303,7 +303,6 @@
   programs.fish.enable = true;
   users.users.ambuj.shell = pkgs.fish;
   users.users.focus.shell = pkgs.fish;
-  users.users.leisure.shell = pkgs.fish;
 
   # List packages installed in system profile. To search, run:
   # $ nix search wget
