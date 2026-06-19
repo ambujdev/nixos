@@ -3,17 +3,17 @@
 
   inputs = {
     # System Packages
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-25.11";
+    nixpkgs.url = "git+https://github.com/NixOS/nixpkgs.git?ref=nixos-26.05&shallow=1";
 
     # App and other flakes
     zen-browser = {
-      url = "github:youwen5/zen-browser-flake";
+      url = "git+https://github.com/youwen5/zen-browser-flake.git?shallow=1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     # Home Manager (Follows nixpkgs to save space/memory)
     home-manager = {
-      url = "github:nix-community/home-manager/release-25.11";
+      url = "git+https://github.com/nix-community/home-manager.git?ref=release-26.05&shallow=1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };

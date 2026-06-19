@@ -182,15 +182,15 @@
 
   # Enable touchpad support (enabled default in most desktopManager).
   # services.xserver.libinput.enable = true;
-  users.groups.ambuj = {};
+  users.groups.manager = {};
   users.users.family.group = "family";
   users.groups.family = {};
   
   # Define a user account. Don't forget to set a password with ‘passwd’.
   users.users.ambuj = {
     isNormalUser = true;
-    description = "Ambuj";
-    extraGroups = [ "networkmanager" "wheel" "libvirtd" "ambuj" ];
+    description = "Personal";
+    extraGroups = [ "networkmanager" "wheel" "libvirtd" "manager" ];
     packages = with pkgs; [
     # programming
     zed-editor
@@ -225,12 +225,6 @@
     # ai
     aider-chat
     nvtopPackages.nvidia
-    #games
-    lutris
-    umu-launcher
-    wineWowPackages.stable
-    mangohud
-    protonup-qt
     #productivity
     foliate
     logseq
@@ -248,13 +242,14 @@
     libnotify
     zenity
     morewaita-icon-theme
+    mailutils
     ];
   };
 
   users.users.focus = {
     isNormalUser = true;
     description = "Work";
-    extraGroups = [ "ambuj" ];
+    extraGroups = [ "manager" "wheel" "networkmanager"];
     uid = 1050;
     packages = with pkgs; [
     # dev
@@ -272,9 +267,39 @@
     # networking
     aria2
     wget
+    mailutils
     #theme
     morewaita-icon-theme
         ];
+  };
+
+  users.users.leisure = {
+    isNormalUser = true;
+    description = "Leisure";
+    extraGroups = [ "networkmanager" "manager" ];
+    packages = with pkgs; [
+    # Basics
+    inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
+    neovim
+    kitty
+    # Reading 
+    foliate
+    # Media
+    mpv
+    # Games
+    faugus-launcher
+    umu-launcher
+    wineWowPackages.stable
+    winetricks 
+    vulkan-tools
+    mangohud
+    protonup-qt
+    # Downloading
+    aria2
+    wget
+    # Container
+    distrobox
+    ];
   };
 
   users.users.family = {
@@ -290,8 +315,8 @@
   # programs.firefox.enable = true;
   # programs.kdeconnect.enable = true;
 
-  # Gaming Setup
-  /** programs.steam.enable = true;
+  /** # Gaming Setup
+  programs.steam.enable = true;
   programs.steam.gamescopeSession.enable = true; 
   programs.gamemode.enable = true; **/
 
@@ -299,6 +324,7 @@
   programs.fish.enable = true;
   users.users.ambuj.shell = pkgs.fish;
   users.users.focus.shell = pkgs.fish;
+  users.users.leisure.shell = pkgs.fish;
 
   # List packages installed in system profile. To search, run:
   # $ nix search wget
@@ -306,6 +332,7 @@
   vim
   openrgb-with-all-plugins
   helvum
+  mailutils
   ];
 
   # flatpak
@@ -313,7 +340,7 @@
 
   # Shared folder
   systemd.tmpfiles.rules = [
-  "d /srv/shared 2775 root ambuj - -"
+  "d /srv/shared 2775 root manager - -"
   ];
 
   # For not able to use su
@@ -467,6 +494,7 @@ services.dovecot2 = {
   # Enable OpenGL
   hardware.graphics = {
     enable = true;
+    enable32Bit = true;
   };
 
   # Load nvidia driver for Xorg and Wayland
