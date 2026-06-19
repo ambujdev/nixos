@@ -233,6 +233,14 @@
     # media
     mpv
     celluloid
+    # Games
+    faugus-launcher
+    umu-launcher
+    wineWow64Packages.stable
+    winetricks 
+    vulkan-tools
+    mangohud
+    protonup-qt
     # networking
     aria2
     wget
@@ -273,35 +281,6 @@
         ];
   };
 
-  users.users.leisure = {
-    isNormalUser = true;
-    description = "Leisure";
-    extraGroups = [ "networkmanager" "manager" ];
-    packages = with pkgs; [
-    # Basics
-    inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
-    neovim
-    kitty
-    # Reading 
-    foliate
-    # Media
-    mpv
-    # Games
-    faugus-launcher
-    umu-launcher
-    wineWowPackages.stable
-    winetricks 
-    vulkan-tools
-    mangohud
-    protonup-qt
-    # Downloading
-    aria2
-    wget
-    # Container
-    distrobox
-    ];
-  };
-
   users.users.family = {
     isNormalUser = true;
     description = "Family";
@@ -331,7 +310,7 @@
   environment.systemPackages = with pkgs; [
   vim
   openrgb-with-all-plugins
-  helvum
+  crosspipe
   mailutils
   ];
 
@@ -452,11 +431,23 @@ security.pam.services.common-account.rules.account.pam_time = {
 
 };
 
-services.dovecot2 = {
+/** services.dovecot2 = {
   enable = true;
-  mailLocation = "maildir:~/Maildir";
+  # mailLocation = "maildir:~/Maildir";
 
-  extraConfig = ''
+  settings = {
+  	mail_path = "~/mail";
+	protocols = {
+    		imap = true;
+    		submission = true;
+	};
+	"passdb pam" = null;
+	"userdb passwd" = null;
+	auth_mechanisms = ["plain" "login"];
+
+  };
+
+  /** extraConfig = ''
     # Enable IMAP protocol
     protocols = imap
 
@@ -476,8 +467,37 @@ services.dovecot2 = {
     userdb {
       driver = passwd
     }
-  '';
+  ''; **/
+# }; **/
+
+  services.dovecot2 = {
+  enable = true;
+
+  settings = {
+    # Dovecot expects 'mail_location' rather than 'mail_path'.
+    # It also requires the mailbox format prefix (e.g., maildir: or mbox:).
+    mail_location = "maildir:~/Maildir";
+
+    protocols = [ "imap" "submission" ];
+    auth_mechanisms = [ "plain" "login" ];
+
+    # Bind only to localhost
+    listen = "127.0.0.1 ::1";
+
+    # No SSL for local usage
+    ssl = "no";
+
+    # Setting these to `null` deletes them. You need to assign the driver explicitly.
+    passdb = {
+      driver = "pam";
+    };
+
+    userdb = {
+      driver = "passwd";
+    };
+  };
 };
+
   # Setting up AI
   # Vibe coding
   # Enable Ollama with CUDA acceleration
@@ -490,13 +510,25 @@ services.dovecot2 = {
   # Non-free packages
   nixpkgs.config.allowUnfree = true;
 
+  # Insecure packages
+  nixpkgs.config.permittedInsecurePackages = [
+                "electron-39.8.10"
+              ];
+
   # Nvidia graphics
   # Enable OpenGL
   hardware.graphics = {
     enable = true;
     enable32Bit = true;
   };
-
+  # Changind nvidia driver download path
+  nix.settings = {
+  substituters = [
+    "https://cuda-maintainers.cachix.org"
+  ];
+  trusted-public-keys = [
+    "cuda-maintainers.cachix.org-1:0dq3bujKpuEPMCX6U4WylrUPT9uzdzG5jSPSH18NwgU="
+  ]; };
   # Load nvidia driver for Xorg and Wayland
   services.xserver.videoDrivers = ["nvidia"];
 

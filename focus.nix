@@ -29,17 +29,19 @@
     wget
   ];
 
-  programs.vscode = {
+  programs.vscodium = {
     enable = true;
     package = pkgs.vscodium;
 
     # Lock down the GUI
     mutableExtensionsDir = false;
-    enableUpdateCheck = false;
-    enableExtensionUpdateCheck = false;
+    # enableUpdateCheck = false;
+    # enableExtensionUpdateCheck = false;
 
     profiles.default = {
-      extensions = with pkgs.vscode-extensions; [
+     enableUpdateCheck = true;
+     enableExtensionUpdateCheck = true;
+	extensions = with pkgs.vscode-extensions; [
         # Python
         ms-python.python
         charliermarsh.ruff
