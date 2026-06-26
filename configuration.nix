@@ -258,20 +258,18 @@
     isNormalUser = true;
     description = "Work";
     extraGroups = [ "manager" "wheel" "networkmanager"];
-    uid = 1050;
+    uid = 1002;
     packages = with pkgs; [
     # dev
     kitty
     neovim
     tmux
-    zed-editor
-    inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
     #study
     foliate
     # productivity
     logseq
     # media
-    celluloid
+    mpv
     # networking
     aria2
     wget
@@ -286,7 +284,6 @@
     description = "Family";
     extraGroups = [ "networkmanager" ];
     packages = with pkgs; [
-    firefox
     ];
   };
 
@@ -308,9 +305,12 @@
   # $ nix search wget
   environment.systemPackages = with pkgs; [
   vim
+  neovim
+  git
   openrgb-with-all-plugins
   crosspipe
   mailutils
+  firefox
   ];
 
   # flatpak
@@ -322,7 +322,7 @@
   ];
 
   # For not able to use su
-  security.pam.services.su.requireWheel = true; 
+  # security.pam.services.su.requireWheel = true; 
   /** # Wrapping nix-commands
   environment.interactiveShellInit = ''
     if [ "$USER" = "focus" ]; then

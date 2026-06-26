@@ -2,7 +2,7 @@
 
 let
   restrictedUser = "focus"; 
-  restrictedUid = 1050; # This MUST match the uid defined in users.users."your_existing_user"
+  restrictedUid = 1002; # This MUST match the uid defined in users.users."your_existing_user"
   proxyPort = 3128;
 in
 {
@@ -12,16 +12,16 @@ in
     proxyPort = proxyPort;
     extraConfig = ''
       # At first blocklist 
-      acl blocked_domains dstdomain drive.google.com
+      # acl blocked_domains dstdomain drive.google.com
       acl blocked_domains dstdomain news.google.com
       acl blocked_domains dstdomain play.google.com
       acl blocked_domains dstdomain artsandculture.google.com
 
       # Your wildcard allow-list
-      # acl allowed_domains dstdomain .nixos.org
-      # acl allowed_domains dstdomain .github.com
-      # acl allowed_domains dstdomain .githubassets.com
-      # acl allowed_domains dstdomain .githubusercontent.com
+      acl allowed_domains dstdomain .nixos.org
+      acl allowed_domains dstdomain .github.com
+      acl allowed_domains dstdomain .githubassets.com
+      acl allowed_domains dstdomain .githubusercontent.com
       acl allowed_domains dstdomain .google.com
       acl allowed_domains dstdomain .gstatic.com
       # acl allowed_domains dstdomain .whatsapp.com
@@ -30,7 +30,6 @@ in
       acl allowed_domains dstdomain .googleapis.com
       acl allowed_domains dstdomain .cloudfare.com
       acl allowed_domains dstdomain .amazonaws.com
-      acl allowed_domains dstdomain .aakash.ac.in
       acl allowed_domains dstdomain .examgoal.com
       acl allowed_domains dstdomain .examgoal.net
       acl allowed_domains dstdomain .examside.com
@@ -43,8 +42,10 @@ in
       acl allowed_domains dstdomain .gnb.my.site.com
       acl allowed_domains dstdomain .salesforce.com
       acl allowed_domains dstdomain .ac.in
+      acl allowed_domains dstdomain .edu.in
       acl allowed_domains dstdomain .nic.in
       acl allowed_domains dstdomain .gov.in
+      acl allowed_domains dstdomain .extensions.gnome.org
 
 
       http_access deny blocked_domains
