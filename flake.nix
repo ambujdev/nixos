@@ -11,21 +11,45 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # MangoWM
+    mango = {
+      url = "github:mangowm/mango";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    # Dux Shell (DMS) Flake
+    dms = {
+      url = "github:duxlabs-dev/dux-shell";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    # Dux Greeter Flake
+    dms-greeter = {
+      url = "github:duxlabs-dev/dux-greeter";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Home Manager (Follows nixpkgs to save space/memory)
     home-manager = {
       url = "git+https://github.com/nix-community/home-manager.git?ref=release-26.05&shallow=1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Unstable packages
+    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
   };
 
-  outputs = { self, nixpkgs, home-manager, ... }@inputs: 
+  outputs = { self, nixpkgs, home-manager,  nixpkgs-unstable, ... }@inputs: 
     let
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
     in {
     nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
       inherit system;
-      specialArgs = { inherit inputs; };
+      specialArgs = { 
+      	inherit inputs;
+      	pkgs-unstable = inputs.nixpkgs-unstable.legacyPackages.x86_64-linux;
+      };
       modules = [
         ./configuration.nix
         
@@ -35,6 +59,7 @@
           home-manager.useGlobalPkgs = true;
           home-manager.useUserPackages = true;
   	  home-manager.backupFileExtension = "hm-backup"; # Handles file conflicts automatically
+	  home-manager.sharedModules = [ ./sway.nix ];
           home-manager.users.ambuj = import ./home.nix;
           home-manager.users.focus = import ./focus.nix;
 

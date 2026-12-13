@@ -2,14 +2,15 @@
 # your system.  Help is available in the configuration.nix(5) man page
 # and in the NixOS manual (accessible by running ‘nixos-help’).
 
-{ config, pkgs, lib, inputs, ... }:
+{ config, pkgs, pkgs-unstable, lib, inputs, ... }:
 
   {
    imports =
     [ # Include the results of the hardware scan.
       ./hardware-configuration.nix
-      ./network.nix
+      # ./network.nix
       #./home.nix
+      inputs.dms-greeter.nixosModules.default
     ];
 
   # Bootloader.
@@ -53,7 +54,14 @@
   services.xserver.enable = true;
 
   # Enable the GNOME Desktop Environment.
-  services.displayManager.gdm.enable = true;
+  /** services.displayManager.gdm.enable = true;
+  services.displayManager.gdm.settings = {
+  "org/gnome/login-screen" = {
+    disable-user-list = true;
+    banner-message-enable = true;
+    banner-message-text= "Testing stuff";
+  }; 
+  };
   services.desktopManager.gnome.enable = true;
   environment.gnome.excludePackages = with pkgs; [
     # baobab      # disk usage analyzer
@@ -74,7 +82,7 @@
     # gnome-font-viewer gnome-logs gnome-maps gnome-weather gnome-music gnome-photos gnome-screenshot
     # gnome-system-monitor gnome-disk-utility pkgs.gnome-connections
     gnome-maps gnome-weather
-  ]; 
+  ]; **/
 
   /** # Kde setup
   services = {
@@ -92,6 +100,36 @@
 
   # Sway Setup
   # programs.sway.enable = true;
+  programs.sway = {
+    enable = true;
+    wrapperFeatures.gtk = true;
+  };
+
+  # 3. Enable greetd with tuigreet as the login screen for all users
+  services.greetd = {
+    enable = true;
+    settings = {
+      default_session = {
+        command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --cmd \"sway --unsupported-gpu\"";
+        user = "greeter";
+      };
+    };
+  };
+
+  # --- INJECT FLAKE PACKAGES INTO PKGS ---
+  /** nixpkgs.overlays = [
+    (final: prev: {
+      mango = inputs.mango.packages.${prev.system}.default;
+    })
+  ];
+
+  # --- 1. Secure Multi-User Login Screen (Greetd + Dux Greeter) ---
+  programs.dms-greeter = {
+    enable = true;
+    compositor.name = "mango";
+    # Primary user whose theme the greeter inherits for the login screen
+    configHome = "/home/ambuj"; 
+  }; **/
 
   # Plymouth setup
   boot = {
@@ -133,6 +171,8 @@
   # Lid action
   services.logind.settings.Login = {
 	HandleLidSwitch = "ignore";
+	HandleLidSwitchDocked = "ignore";
+    	HandleLidSwitchExternalPower = "ignore";
   };
 
   /** # Enable Kde plasma
@@ -166,6 +206,8 @@
     # no need to redefine it in your config for now)
     #media-session.enable = true;
   };
+
+  security.polkit.enable = true;
 
   # Setting up swap and hibernation
   swapDevices = [
@@ -208,6 +250,7 @@
     # basics
     firefox
     inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
+    librewolf
     ptyxis
     keepassxc
     tor-browser
@@ -227,8 +270,8 @@
     nvtopPackages.nvidia
     #productivity
     foliate
-    logseq
-    errands
+    #logseq
+    # errands
     buku
     # media
     mpv
@@ -241,6 +284,7 @@
     vulkan-tools
     mangohud
     protonup-qt
+    pkgs-unstable.input-remapper
     # networking
     aria2
     wget
@@ -257,19 +301,23 @@
   users.users.focus = {
     isNormalUser = true;
     description = "Work";
-    extraGroups = [ "manager" "wheel" "networkmanager"];
+    extraGroups = [ "manager" "wheel" "networkmanager" ];
     uid = 1002;
     packages = with pkgs; [
     # dev
     kitty
     neovim
     tmux
+    distrobox
+    unityhub
     #study
     foliate
     # productivity
-    logseq
+    # logseq
     # media
     mpv
+    # Security
+    keepassxc
     # networking
     aria2
     wget
@@ -291,10 +339,10 @@
   # programs.firefox.enable = true;
   # programs.kdeconnect.enable = true;
 
-  /** # Gaming Setup
+  # /** # Gaming Setup
   programs.steam.enable = true;
   programs.steam.gamescopeSession.enable = true; 
-  programs.gamemode.enable = true; **/
+  programs.gamemode.enable = true; 
 
   # Configure Shell
   programs.fish.enable = true;
@@ -311,6 +359,7 @@
   crosspipe
   mailutils
   firefox
+  gnome-menus
   ];
 
   # flatpak
@@ -320,6 +369,53 @@
   systemd.tmpfiles.rules = [
   "d /srv/shared 2775 root manager - -"
   ];
+
+  # PAM Setup
+
+  # 1. Define the time constraints in time.conf
+  environment.etc."security/time.conf".text = ''
+    # Syntax: services ; ttys ; users ; times
+    # Allow ambuj to login via TTY (login) and SSH (sshd) 
+    # Mon-Sat (MoTuWeThFrSa) from 20:00 to 24:00 OR Sunday (Su) full day (0000-2400)
+    
+    login   ; * ; ambuj ; MoTuWeThFrSa2000-2400 | Su0000-2400
+    sshd    ; * ; ambuj ; MoTuWeThFrSa2000-2400 | Su0000-2400
+    
+    # --- GUI Desktop Support ---
+    # If you use a desktop environment, uncomment the line for your Display Manager:
+    # gdm     ; * ; ambuj ; MoTuWeThFrSa2000-2400 | Su0000-2400
+    # sddm    ; * ; ambuj ; MoTuWeThFrSa2000-2400 | Su0000-2400
+    # lightdm ; * ; ambuj ; MoTuWeThFrSa2000-2400 | Su0000-2400
+  '';
+
+  # 2. Tell the PAM stack to enforce time.conf rules for these specific services
+  # This uses the structured PAM rules module available in modern NixOS.
+  security.pam.services = {
+    login.rules.account.time = {
+      control = "required";
+      modulePath = "${pkgs.linux-pam}/lib/security/pam_time.so";
+      order = 10901; # Priority order ensures it runs immediately after pam_unix.so
+    };
+    
+    sshd.rules.account.time = {
+      control = "required";
+      modulePath = "${pkgs.linux-pam}/lib/security/pam_time.so";
+      order = 10901;
+    };
+    
+    # Uncomment for your specific graphical Display Manager if needed:
+    gdm.rules.account.time = {
+      control = "required";
+      modulePath = "${pkgs.linux-pam}/lib/security/pam_time.so";
+      order = 10901;
+    };
+    #
+    # sddm.rules.account.time = {
+    #   control = "required";
+    #   modulePath = "${pkgs.linux-pam}/lib/security/pam_time.so";
+    #   order = 10901;
+    # };
+  };
 
   # For not able to use su
   # security.pam.services.su.requireWheel = true; 
@@ -392,10 +488,13 @@ security.pam.services.common-account.rules.account.pam_time = {
   };
 
   # Kde connect
-  programs.kdeconnect = {
+  /** programs.kdeconnect = {
   enable = true;
   package = pkgs.gnomeExtensions.gsconnect;
-  };
+  }; **/
+
+  # Input remapper
+  services.input-remapper.enable = true;
 
   # setting local servers
   # radicale
@@ -500,11 +599,11 @@ security.pam.services.common-account.rules.account.pam_time = {
   # Setting up AI
   # Vibe coding
   # Enable Ollama with CUDA acceleration
-  services.ollama = {
+  /** services.ollama = {
     enable = true;
     package = pkgs.ollama-cuda;
     # acceleration = "cuda"; # Specifically tells Ollama to use your RTX 2050
-   };
+   }; **/
 
   # Non-free packages
   nixpkgs.config.allowUnfree = true;
@@ -513,6 +612,18 @@ security.pam.services.common-account.rules.account.pam_time = {
   nixpkgs.config.permittedInsecurePackages = [
                 "electron-39.8.10"
               ];
+
+  # Session variables
+  environment.sessionVariables = {
+    GI_TYPELIB_PATH =
+      "${pkgs.gnome-menus}/lib/girepository-1.0";
+  };
+
+  # Gamedev
+  xdg.portal = {
+    enable = true;
+    xdgOpenUsePortal = true;
+  };
 
   # Nvidia graphics
   # Enable OpenGL

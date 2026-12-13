@@ -39,6 +39,7 @@ in
       acl allowed_domains dstdomain .penpencil.co
       acl allowed_domains dstdomain .gmail.com
       acl allowed_domains dstdomain .harvard.edu
+      acl allowed_domains dstdomain .cs50.net
       acl allowed_domains dstdomain .gnb.my.site.com
       acl allowed_domains dstdomain .salesforce.com
       acl allowed_domains dstdomain .ac.in
@@ -46,6 +47,7 @@ in
       acl allowed_domains dstdomain .nic.in
       acl allowed_domains dstdomain .gov.in
       acl allowed_domains dstdomain .extensions.gnome.org
+      acl allowed_domains dstdomain .duck.ai
 
 
       http_access deny blocked_domains
