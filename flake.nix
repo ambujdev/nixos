@@ -29,6 +29,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    esp-dev.url = "github:mirrexagon/nixpkgs-esp-dev";
+
     # Home Manager (Follows nixpkgs to save space/memory)
     home-manager = {
       url = "git+https://github.com/nix-community/home-manager.git?ref=release-26.05&shallow=1";
@@ -39,7 +41,7 @@
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
   };
 
-  outputs = { self, nixpkgs, home-manager,  nixpkgs-unstable, ... }@inputs: 
+  outputs = { self, nixpkgs, home-manager, esp-dev, nixpkgs-unstable, ... }@inputs: 
     let
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};

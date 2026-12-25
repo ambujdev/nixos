@@ -232,7 +232,7 @@
   users.users.ambuj = {
     isNormalUser = true;
     description = "Personal";
-    extraGroups = [ "networkmanager" "wheel" "libvirtd" "manager" ];
+    extraGroups = [ "networkmanager" "wheel" "libvirtd" "manager" "dialout" ];
     packages = with pkgs; [
     # programming
     zed-editor
@@ -301,7 +301,7 @@
   users.users.focus = {
     isNormalUser = true;
     description = "Work";
-    extraGroups = [ "manager" "wheel" "networkmanager" ];
+    extraGroups = [ "manager" "dialout" "wheel" "networkmanager" ];
     uid = 1002;
     packages = with pkgs; [
     # dev
@@ -361,6 +361,8 @@
   firefox
   gnome-menus
   ];
+
+  services.udev.packages = [ pkgs.openocd ];
 
   # flatpak
   # services.flatpak.enable = true;
@@ -485,6 +487,11 @@ security.pam.services.common-account.rules.account.pam_time = {
   networking.firewall = {
   	enable = true;
 	allowedTCPPorts = [ 5232 ];
+  };
+
+  hardware.bluetooth = {
+    enable = true;
+    # powerOnBoot = true; # optional: powers on adapter at boot
   };
 
   # Kde connect

@@ -1,15 +1,20 @@
-{ config, pkgs, system, inputs, ... }:
+{ config, pkgs, system, lib, inputs, ... }:
 
-{
+let
+  espIdf = inputs.esp-dev.packages.${pkgs.system}.esp-idf-esp32;
+
+in {
   home.username = "focus";
   home.homeDirectory = "/home/focus";
   home.stateVersion = "23.11"; 
 
   # User-specific packages
-  home.packages = with pkgs; [
+  home.packages = (with pkgs; [
     # firefox (Already enabled via programs.firefox)
     # vscode
     vscodium
+    (lib.lowPrio espIdf)
+    clang-tools
     # discord
     # programming
     neovim
@@ -32,6 +37,16 @@
     # networking
     proton-vpn
     wget
+  ]) ++ lib.imap1 (i: pkg: lib.setPrio (10 + i) pkg) espIdf.propagatedBuildInputs;
+
+  programs.fish.enable = true;
+
+  home.sessionVariables = {
+    IDF_PATH = "${espIdf}";
+  };
+
+  home.sessionPath = [
+    "${espIdf}/tools"
   ];
 
 	#  programs.vscodium = {

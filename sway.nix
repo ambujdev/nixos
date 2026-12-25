@@ -2,12 +2,117 @@
 
 let
   modifier = "Mod4"; # Super/Windows key
+
+  fishPopupInit = pkgs.writeText "fish-popup-init.fish" ''
+    function fish_greeting
+    end
+
+    function fish_prompt
+      set_color cyan
+      echo -n "fish> "
+      set_color normal
+    end
+
+    function _popup_exec
+      # Let Enter accept a completion when the Tab pager is open
+      if commandline --paging-mode
+        commandline -f execute
+        return
+      end
+
+      set -l cmd (commandline | string collect | string trim)
+      if test -z "$cmd"
+        exit 0
+      end
+
+      # Keep the popup open if the command syntax is still incomplete
+      if not commandline --is-valid
+        commandline -f execute
+        return
+      end
+
+      builtin history append -- "$cmd"
+      builtin history save
+      ${pkgs.util-linux}/bin/setsid -f ${pkgs.fish}/bin/fish -c "$cmd" >/dev/null 2>&1 </dev/null
+      exit 0
+    end
+
+    # Register after fish finishes loading its default key bindings
+    function _popup_setup_binds --on-event fish_prompt
+      bind enter _popup_exec
+      functions -e _popup_setup_binds
+    end
+  '';
+
+  # Auto-closing detached runner (Super + Space)
+  fishPopupAutoClose = pkgs.writeShellScript "fish-popup-autoclose" ''
+    exec ${pkgs.kitty}/bin/kitty \
+      --class=fish-popup \
+      -o remember_window_size=no \
+      -o initial_window_width=80c \
+      -o initial_window_height=12c \
+      ${pkgs.fish}/bin/fish --init-command="source ${fishPopupInit}"
+  '';
+
+  # Non-auto-closing interactive shell (Super + Shift + Space)
+  fishPopupKeepOpen = pkgs.writeShellScript "fish-popup-keepopen" ''
+    exec ${pkgs.kitty}/bin/kitty \
+      --class=fish-popup \
+      -o remember_window_size=no \
+      -o initial_window_width=80c \
+      -o initial_window_height=12c \
+      ${pkgs.fish}/bin/fish
+  '';
+  
+  windowSwitcher = pkgs.writeShellScript "sway-window-switcher" ''
+    selected=$(
+      ${pkgs.sway}/bin/swaymsg -t get_tree | ${pkgs.jq}/bin/jq -r '
+        .nodes[] | select(.name != "__i3") |
+        .nodes[] | select(.type == "workspace") as $ws |
+        $ws | recurse(.nodes[]?, .floating_nodes[]?) |
+        select(.pid != null and .name != null) |
+        "[\($ws.name)] \(.app_id // .window_properties.class // "app") — \(.name) [id:\(.id)]"
+      ' | ${pkgs.bemenu}/bin/bemenu -c -l 10 -W 0.5 --fixed-height -i -p "Windows:"
+    )
+
+    if [ -n "$selected" ]; then
+      id=$(echo "$selected" | sed -n 's/.*\[id:\([0-9]*\)\]$/\1/p')
+      ${pkgs.sway}/bin/swaymsg "[con_id=$id] focus"
+    fi
+  '';
+
+  btStatusScript = pkgs.writeShellScript "bt-status" ''
+    BT="${pkgs.bluez}/bin/bluetoothctl"
+
+    # Output nothing (hides the block) if Bluetooth is off
+    if ! $BT show 2>/dev/null | grep -q "Powered: yes"; then
+      exit 0
+    fi
+
+    connected=$($BT devices Connected 2>/dev/null | grep '^Device ')
+
+    if [ -z "$connected" ]; then
+      echo "T:Down"
+    else
+      count=$(echo "$connected" | wc -l)
+      if [ "$count" -eq 1 ]; then
+        name=$(echo "$connected" | cut -d' ' -f3-)
+        echo "T:$name"
+      else
+        echo "T:Paired"
+      fi
+    fi
+  '';
+
 in
+
 {
   # Essential utilities for a usable Sway environment
   home.packages = with pkgs; [
     foot          # Lightweight Wayland terminal
     wofi          # Application launcher
+    imv
+    zathura
     j4-dmenu-desktop
     bemenu
     wl-clipboard  # Copy/paste support
@@ -15,70 +120,86 @@ in
     slurp         # Region selection for screenshots
     mako          # Notification daemon
     brightnessctl # Screen brightness control
+    wiremix
+    bluetui
   ];
 
-  # Declaratively configure the items shown in swaybar
-  programs.i3status = {
+  # Declaratively configure the items shown in swaybar using i3status-rust
+  programs.i3status-rust = {
     enable = true;
-    enableDefault = false;
+    bars.default = {
+      settings = {
+        icons = {
+          icons = "none"; # Keeps text-only labels; no Nerd Font required
+        };
+        theme = {
+          theme = "plain";
+          overrides = {
+            idle_bg = "#1e1e2e";
+            idle_fg = "#cdd6f4";
+            info_bg = "#1e1e2e";
+            info_fg = "#89b4fa";
+            good_bg = "#1e1e2e";
+            good_fg = "#a6e3a1";
+            warning_bg = "#1e1e2e";
+            warning_fg = "#f9e2af";
+            critical_bg = "#1e1e2e";
+            critical_fg = "#f38ba8";
+            separator = " | ";
+            separator_bg = "#1e1e2e";
+            separator_fg = "#6c7086";
+          };
+        };
+      };
 
-    general = {
-      colors = true;
-      interval = 5;
-      # Catppuccin Mocha accents to match your bar
-      color_good = "#a6e3a1";
-      color_degraded = "#f9e2af";
-      color_bad = "#f38ba8";
-    };
-
-    modules = {
-      "wireless _first_" = {
-        position = 1;
-        settings = {
-          format_up = "W: %essid (%quality)";
-          format_down = "W: down";
-        };
-      };
-      "ethernet _first_" = {
-        position = 2;
-        settings = {
-          format_up = "E: %ip";
-          format_down = "";
-        };
-      };
-      "cpu_usage" = {
-        position = 3;
-        settings.format = "CPU: %usage";
-      };
-      "memory" = {
-        position = 4;
-        settings = {
-          format = "RAM: %used/%total";
-          threshold_degraded = "10%";
-        };
-      };
-      "volume master" = {
-        position = 5;
-        settings = {
-          format = "Vol: %volume";
-          format_muted = "Vol: muted";
-          device = "default";
-        };
-      };
-      "battery all" = {
-        position = 6;
-        settings = {
-          format = "%status %percentage";
-          status_chr = "CHR";
-          status_bat = "BAT";
-          status_full = "FULL";
-          low_threshold = 20;
-        };
-      };
-      "tztime local" = {
-        position = 7;
-        settings.format = "%Y-%m-%d %H:%M";
-      };
+      blocks = [
+        {
+          block = "net";
+          format = "W:$ssid($signal_strength)";
+          inactive_format = "W:down";
+          interval = 5;
+        }
+	{
+          block = "custom";
+          command = "${btStatusScript}";
+          interval = 5;
+          hide_when_empty = true;
+          format = " $text ";
+        }
+        {
+          block = "cpu";
+          format = "C:$utilization";
+          interval = 5;
+        }
+        {
+          block = "memory";
+          format = "M:$mem_used.eng(w:3)";
+          warning_mem = 80.0;
+          critical_mem = 90.0;
+          interval = 5;
+        }
+        {
+          block = "backlight";
+          format = "S:$brightness";
+        }
+        {
+          block = "sound";
+          format = "V:$volume";
+        }
+        {
+          block = "battery";
+          format = "B:$percentage";
+          charging_format = "C:$percentage";
+          full_format = "F:$percentage";
+          warning = 20;
+          critical = 10;
+        }
+        {
+          block = "time";
+          interval = 5;
+          format = "$timestamp.datetime(f:'%d-%m:%H:%M')";
+        }
+      ];
     };
   };
 
@@ -88,9 +209,26 @@ in
 
     config = {
       inherit modifier;
+      defaultWorkspace = "workspace number 1";
       terminal = "kitty";
-      menu = "BEMENU_OPTS=\"-c -l 10 -W 0.4 --fixed-height -i\" j4-dmenu-desktop --dmenu=\"bemenu\"
-";
+      menu = "BEMENU_OPTS=\"-c -l 10 -W 0.4 --fixed-height -i\" j4-dmenu-desktop --dmenu=\"bemenu\"";
+      input = {
+        "type:touchpad" = {
+          tap = "enabled";
+          natural_scroll = "enabled";
+        };
+      };
+
+      window = {
+  	titlebar = false;
+  	border = 3; # Change to 1 or 2 if you want a thin focus border without a titlebar
+	commands = [
+          {
+            criteria = { app_id = "fish-popup"; };
+            command = "floating enable, move position center";
+          }
+        ];
+      };
 
       # Merge custom keybinds with Sway's defaults
       keybindings = lib.mkOptionDefault {
@@ -109,13 +247,23 @@ in
 
         # Notifications
         "${modifier}+n" = "exec makoctl dismiss";
+
+	# Windows
+	"${modifier}+m" = "exec ${windowSwitcher}";
+
+	# Auto-closing detached fish popup (Super + Space)
+        "${modifier}+space" = "exec ${fishPopupAutoClose}";
+
+        # Persistent interactive fish popup (Super + Shift + Space)
+        "${modifier}+Shift+space" = "exec ${fishPopupKeepOpen}";
+
       };
 
       # Swaybar configuration
       bars = [
         {
           position = "top";
-          statusCommand = "${pkgs.i3status}/bin/i3status";
+          statusCommand = "${pkgs.i3status-rust}/bin/i3status-rs ~/.config/i3status-rust/config-default.toml";
           fonts = {
             names = [ "monospace" ];
             size = 10.0;
